@@ -175,6 +175,25 @@ a {
     font-weight: 750;
 }
 
+.account-login-link {
+    display: inline-flex;
+    align-items: center;
+    color: var(--ifms);
+}
+
+.account-login-link:hover,
+.account-menu-button:hover {
+    color: var(--ifms-dark);
+    border-color: var(--ifms);
+}
+
+.account-menu-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ifms);
+}
+
 /* =========================================================
    ELEMENTOS GERAIS
    ========================================================= */

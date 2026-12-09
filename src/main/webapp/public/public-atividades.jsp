@@ -172,6 +172,7 @@
 
                     </li>
 
+                    <jsp:include page="/WEB-INF/jspf/public-account-nav.jsp" />
                     <li
                         class="nav-item dropdown ms-lg-3 mt-2 mt-lg-0"
                     >

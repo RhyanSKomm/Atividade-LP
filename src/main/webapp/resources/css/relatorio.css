@@ -1,0 +1,21 @@
+.ui-period-report-table .ui-period-selected > td { background: #edf7ef; }
+.ui-period-report-table .ui-period-selected > td:first-child { box-shadow: inset 4px 0 var(--admin-green); }
+.ui-period-report-table [data-period-row] { cursor: pointer; }
+.ui-period-report-table [data-period-row]:hover > td { background: #f3f9f4; }
+.ui-period-report-table .ui-period-checkbox-cell { width: 64px; }
+.ui-period-check { display: inline-flex; align-items: center; padding: .4rem; cursor: pointer; }
+.ui-period-check input { width: 19px; height: 19px; accent-color: var(--admin-green); cursor: pointer; }
+.ui-period-check input:focus-visible { outline: 3px solid #bdd8c6; outline-offset: 3px; }
+.ui-period-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.2rem 1.5rem; border-top: 1px solid var(--admin-line); background: #f9fbf8; }
+.ui-period-toolbar .ui-help { margin: 0; }
+.ui-report-summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 2rem 0 1.4rem; }
+.ui-report-summary .admin-eyebrow { margin: 0 0 .5rem; }
+.ui-report-summary h2 { color: var(--admin-navy); font-size: 1.8rem; font-weight: 800; margin: 0 0 .8rem; }
+.ui-report-placeholder-title { font-size: 1rem; font-weight: 800; color: var(--admin-navy); margin: 1rem 0 0; }
+#periodos, #resultado { scroll-margin-top: 110px; }
+@media (max-width: 600px) {
+    .ui-report-summary { align-items: flex-start; flex-direction: column; }
+    .ui-period-toolbar { padding: 1rem; }
+    .ui-period-toolbar .ui-actions { width: 100%; }
+    .ui-period-toolbar .ui-actions button { flex: 1; }
+}

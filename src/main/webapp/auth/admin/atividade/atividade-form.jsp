@@ -1,519 +1,278 @@
-
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-
 <fmt:setLocale value="${empty sessionScope.locale ? 'pt_BR' : sessionScope.locale}" />
 <fmt:setBundle basename="resources.message" />
-
-<c:set var="editando" value="${not empty atividade.id}" />
-
+<c:set var="adminAtivo" value="atividades" scope="request" />
 <!doctype html>
-<html lang="${empty sessionScope.locale ? 'pt-BR' : sessionScope.locale}">
+<html lang="${empty sessionScope.locale ? 'pt-BR' : sessionScope.locale.language}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>
-        <c:choose>
-            <c:when test="${editando}">
-                <fmt:message key="admin.editarAtividade" />
-            </c:when>
-            <c:otherwise>
-                <fmt:message key="atividade.nova" />
-            </c:otherwise>
-        </c:choose>
-        - <fmt:message key="titulo.portal" />
-    </title>
-
-    <link
-        rel="stylesheet"
-        href="${pageContext.request.contextPath}/resources/bootstrap-5.1.3-dist/css/bootstrap.min.css"
-    >
-
-    <link
-        rel="stylesheet"
-        href="${pageContext.request.contextPath}/resources/css/admin.css"
-    >
-
-    <link
-        rel="stylesheet"
-        href="${pageContext.request.contextPath}/resources/css/admin-atividade-form.css"
-    >
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>
+<fmt:message key="ui.editorAtividade" /> · <fmt:message key="titulo.portal" />
+</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/bootstrap-5.1.3-dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/admin.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/admin-ui.css">
 </head>
-
 <body>
-
-    <nav class="navbar navbar-expand-lg navbar-light fixed-top admin-navbar">
-        <div class="container">
-
-            <a
-                class="navbar-brand d-flex align-items-center gap-3"
-                href="${pageContext.request.contextPath}/"
-            >
-                <div class="admin-brand-mark">IF</div>
-
-                <div>
-                    <div class="admin-brand-title">
-                        <fmt:message key="menu.administracao" />
-                    </div>
-
-                    <div class="admin-brand-subtitle">
-                        Laboratório de Robótica · IFMS
-                    </div>
-                </div>
-            </a>
-
-            <button
-                class="navbar-toggler"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#adminMenu"
-                aria-controls="adminMenu"
-                aria-expanded="false"
-                aria-label="Abrir menu"
-            >
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="adminMenu">
-                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-
-                    <li class="nav-item">
-                        <a
-                            class="nav-link"
-                            href="${pageContext.request.contextPath}/estudantes"
-                        >
-                            <fmt:message key="menu.estudantes" />
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a
-                            class="nav-link active"
-                            href="${pageContext.request.contextPath}/atividades"
-                        >
-                            <fmt:message key="menu.atividades" />
-                        </a>
-                    </li>
-
-                    <li class="nav-item ms-lg-3">
-                        <a
-                            class="btn btn-sm btn-outline-success"
-                            href="${pageContext.request.contextPath}/"
-                        >
-                            <fmt:message key="admin.portalPublico" />
-                        </a>
-                    </li>
-
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-    <main class="admin-main">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-12 col-xl-10">
-
-                    <a
-                        class="d-inline-flex align-items-center gap-2 mb-4 text-success fw-bold"
-                        href="${pageContext.request.contextPath}/atividades"
-                    >
-                        <span aria-hidden="true">←</span>
-                        <fmt:message key="geral.voltar" />
-                    </a>
-
-                    <div class="admin-eyebrow">
-                        <fmt:message key="admin.gestao" />
-                    </div>
-
-                    <h1 class="admin-page-title">
-                        <c:choose>
-                            <c:when test="${editando}">
-                                <fmt:message key="admin.editarAtividade" />
-                            </c:when>
-                            <c:otherwise>
-                                <fmt:message key="atividade.nova" />
-                            </c:otherwise>
-                        </c:choose>
-                    </h1>
-
-                    <p class="admin-page-description">
-                        <c:choose>
-                            <c:when test="${editando}">
-                                <fmt:message key="admin.editarAtividadeDescricao" />
-                            </c:when>
-                            <c:otherwise>
-                                <fmt:message key="admin.atividadeNovaDescricao" />
-                            </c:otherwise>
-                        </c:choose>
-                    </p>
-
-                    <section class="admin-panel admin-form-panel">
-
-                        <form
-                            action="${pageContext.request.contextPath}/atividades"
-                            method="post"
-                            accept-charset="UTF-8"
-                        >
-
-                            <c:if test="${editando}">
-                                <input
-                                    type="hidden"
-                                    name="id"
-                                    value="${atividade.id}"
-                                >
-                            </c:if>
-
-                            <div class="admin-form-section">
-
-                                <div class="admin-form-heading">
-                                    <div class="admin-form-heading-icon">✎</div>
-
-                                    <div>
-                                        <h2>
-                                            <fmt:message key="admin.informacoesAtividade" />
-                                        </h2>
-
-                                        <p>
-                                            <fmt:message key="admin.informacoesAtividadeDescricao" />
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div class="row g-4">
-
-                                    <div class="col-12">
-                                        <label
-                                            for="titulo"
-                                            class="form-label admin-form-label"
-                                        >
-                                            <fmt:message key="atividade.titulo" />
-                                            <span class="admin-form-required">*</span>
-                                        </label>
-
-                                        <input
-                                            type="text"
-                                            class="form-control"
-                                            id="titulo"
-                                            name="titulo"
-                                            maxlength="200"
-                                            placeholder="<fmt:message key='admin.atividadeTituloPlaceholder' />"
-                                            value="<c:out value='${atividade.titulo}' />"
-                                            required
-                                        >
-                                    </div>
-
-                                    <div class="col-12 col-md-6">
-                                        <label
-                                            for="tipo"
-                                            class="form-label admin-form-label"
-                                        >
-                                            <fmt:message key="atividade.tipo" />
-                                            <span class="admin-form-required">*</span>
-                                        </label>
-
-                                        <select
-                                            class="form-select"
-                                            id="tipo"
-                                            name="tipo"
-                                            required
-                                        >
-                                            <option value="" disabled ${empty atividade.tipo ? 'selected' : ''}>
-                                                <fmt:message key="admin.selecioneTipo" />
-                                            </option>
-
-                                            <option value="projeto" ${atividade.tipo == 'projeto' ? 'selected' : ''}>
-                                                <fmt:message key="admin.tipoProjeto" />
-                                            </option>
-
-                                            <option value="estágio" ${atividade.tipo == 'estágio' ? 'selected' : ''}>
-                                                <fmt:message key="admin.tipoEstagio" />
-                                            </option>
-
-                                            <option value="tarefa" ${atividade.tipo == 'tarefa' ? 'selected' : ''}>
-                                                <fmt:message key="admin.tipoTarefa" />
-                                            </option>
-
-                                            <option value="oficina" ${atividade.tipo == 'oficina' ? 'selected' : ''}>
-                                                <fmt:message key="admin.tipoOficina" />
-                                            </option>
-
-                                            <option value="palestra" ${atividade.tipo == 'palestra' ? 'selected' : ''}>
-                                                <fmt:message key="admin.tipoPalestra" />
-                                            </option>
-
-                                            <option value="evento" ${atividade.tipo == 'evento' ? 'selected' : ''}>
-                                                <fmt:message key="admin.tipoEvento" />
-                                            </option>
-
-                                            <option value="competição" ${atividade.tipo == 'competição' ? 'selected' : ''}>
-                                                <fmt:message key="admin.tipoCompeticao" />
-                                            </option>
-
-                                            <option value="visita" ${atividade.tipo == 'visita' ? 'selected' : ''}>
-                                                <fmt:message key="admin.tipoVisita" />
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-12 col-md-6">
-                                        <label
-                                            for="situacao"
-                                            class="form-label admin-form-label"
-                                        >
-                                            <fmt:message key="atividade.situacao" />
-                                            <span class="admin-form-required">*</span>
-                                        </label>
-
-                                        <select
-                                            class="form-select"
-                                            id="situacao"
-                                            name="situacao"
-                                            required
-                                        >
-                                            <option value="" disabled ${empty atividade.situacao ? 'selected' : ''}>
-                                                <fmt:message key="admin.selecioneSituacao" />
-                                            </option>
-
-                                            <option value="planejada" ${atividade.situacao == 'planejada' ? 'selected' : ''}>
-                                                <fmt:message key="admin.situacaoPlanejada" />
-                                            </option>
-
-                                            <option value="em andamento" ${atividade.situacao == 'em andamento' ? 'selected' : ''}>
-                                                <fmt:message key="admin.situacaoEmAndamento" />
-                                            </option>
-
-                                            <option value="concluída" ${atividade.situacao == 'concluída' ? 'selected' : ''}>
-                                                <fmt:message key="admin.situacaoConcluida" />
-                                            </option>
-                                        </select>
-                                    </div>
-
-                                    <div class="col-12">
-                                        <label
-                                            for="descricao"
-                                            class="form-label admin-form-label"
-                                        >
-                                            <fmt:message key="atividade.descricao" />
-                                        </label>
-
-                                        <textarea
-                                            class="form-control"
-                                            id="descricao"
-                                            name="descricao"
-                                            rows="5"
-                                            placeholder="<fmt:message key='admin.atividadeDescricaoPlaceholder' />"
-                                        ><c:out value="${atividade.descricao}" /></textarea>
-
-                                        <div class="admin-form-help">
-                                            <fmt:message key="admin.atividadeDescricaoAjuda" />
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            <div class="admin-form-section">
-
-                                <div class="admin-form-heading">
-                                    <div class="admin-form-heading-icon">◷</div>
-
-                                    <div>
-                                        <h2>
-                                            <fmt:message key="admin.datasResponsavel" />
-                                        </h2>
-
-                                        <p>
-                                            <fmt:message key="admin.datasResponsavelDescricao" />
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div class="row g-4">
-
-                                    <div class="col-12 col-md-6">
-                                        <label
-                                            for="dataInicio"
-                                            class="form-label admin-form-label"
-                                        >
-                                            <fmt:message key="atividade.dataInicio" />
-                                            <span class="admin-form-required">*</span>
-                                        </label>
-
-                                        <input
-                                            type="date"
-                                            class="form-control"
-                                            id="dataInicio"
-                                            name="dataInicio"
-                                            value="${atividade.dataInicio}"
-                                            required
-                                        >
-                                    </div>
-
-                                    <div class="col-12 col-md-6">
-                                        <label
-                                            for="dataFim"
-                                            class="form-label admin-form-label"
-                                        >
-                                            <fmt:message key="atividade.dataFim" />
-                                        </label>
-
-                                        <input
-                                            type="date"
-                                            class="form-control"
-                                            id="dataFim"
-                                            name="dataFim"
-                                            value="${atividade.dataFim}"
-                                        >
-
-                                        <div class="admin-form-help">
-                                            <fmt:message key="admin.dataFimAjuda" />
-                                        </div>
-                                    </div>
-
-                                    <div class="col-12">
-                                        <label
-                                            for="coordenadorId"
-                                            class="form-label admin-form-label"
-                                        >
-                                            <fmt:message key="admin.coordenadorResponsavel" />
-                                            <span class="admin-form-required">*</span>
-                                        </label>
-
-                                        <select
-                                            class="form-select"
-                                            id="coordenadorId"
-                                            name="coordenadorId"
-                                            required
-                                        >
-                                            <option value="" disabled ${empty atividade.coordenadorId ? 'selected' : ''}>
-                                                <fmt:message key="admin.selecioneCoordenador" />
-                                            </option>
-
-                                            <c:forEach var="coordenador" items="${coordenadores}">
-                                                <option
-                                                    value="${coordenador.id}"
-                                                    ${atividade.coordenadorId == coordenador.id ? 'selected' : ''}
-                                                >
-                                                    <c:out value="${coordenador.nome}" />
-                                                </option>
-                                            </c:forEach>
-                                        </select>
-
-                                        <c:if test="${empty coordenadores}">
-                                            <div class="admin-form-help text-danger">
-                                                <fmt:message key="admin.semCoordenadores" />
-                                            </div>
-                                        </c:if>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            <div class="admin-form-section">
-
-                                <div class="admin-form-heading">
-                                    <div class="admin-form-heading-icon">▦</div>
-
-                                    <div>
-                                        <h2>
-                                            <fmt:message key="admin.periodosLetivos" />
-                                        </h2>
-
-                                        <p>
-                                            <fmt:message key="admin.periodosDescricao" />
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <c:choose>
-                                    <c:when test="${empty periodos}">
-                                        <div class="admin-form-empty">
-                                            <fmt:message key="admin.semPeriodos" />
-                                        </div>
-                                    </c:when>
-
-                                    <c:otherwise>
-                                        <div class="admin-period-grid">
-
-                                            <c:forEach var="periodo" items="${periodos}">
-                                                <div class="admin-period-option">
-
-                                                    <input
-                                                        type="checkbox"
-                                                        id="periodo${periodo.id}"
-                                                        name="periodos"
-                                                        value="${periodo.id}"
-                                                        ${periodosSelecionados.contains(periodo.id) ? 'checked' : ''}
-                                                    >
-
-                                                    <label
-                                                        class="admin-period-label"
-                                                        for="periodo${periodo.id}"
-                                                    >
-                                                        <span>
-                                                            <span class="admin-period-year">
-                                                                <c:out value="${periodo.ano}" />
-                                                            </span>
-
-                                                            <span class="admin-period-semester">
-                                                                <c:out value="${periodo.semestre}" />º
-                                                                <fmt:message key="admin.semestre" />
-                                                            </span>
-                                                        </span>
-
-                                                        <span class="admin-period-check">✓</span>
-                                                    </label>
-
-                                                </div>
-                                            </c:forEach>
-
-                                        </div>
-
-                                        <div class="admin-form-help mt-3">
-                                            <fmt:message key="admin.periodosAjuda" />
-                                        </div>
-                                    </c:otherwise>
-                                </c:choose>
-
-                            </div>
-
-                            <div class="admin-form-actions">
-
-                                <a
-                                    class="btn btn-outline-secondary px-4 py-2"
-                                    href="${pageContext.request.contextPath}/atividades"
-                                >
-                                    <fmt:message key="geral.cancelar" />
-                                </a>
-
-                                <button
-                                    type="submit"
-                                    class="admin-action-button"
-                                >
-                                    <fmt:message key="geral.salvar" />
-                                    <span aria-hidden="true">→</span>
-                                </button>
-
-                            </div>
-
-                        </form>
-                    </section>
-
-                    <footer class="admin-footer">
-                        Laboratório de Robótica · IFMS Campus Campo Grande
-                    </footer>
-
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <script
-        src="${pageContext.request.contextPath}/resources/bootstrap-5.1.3-dist/js/bootstrap.bundle.min.js"
-    ></script>
-
+<jsp:include page="/WEB-INF/jspf/n2-admin-header.jsp" />
+<main class="admin-main">
+<div class="container ui-container">
+<header class="ui-page-heading">
+<div>
+<div class="admin-eyebrow">
+<fmt:message key="admin.gestao" />
+</div>
+<h1 class="admin-page-title">
+<fmt:message key="ui.editorAtividade" />
+</h1>
+<p class="admin-page-description">
+<fmt:message key="ui.editorDescricao" />
+</p>
+</div>
+<div class="ui-heading-actions">
+<a class="ui-button ui-button-secondary" href="${pageContext.request.contextPath}/atividades">
+<fmt:message key="n2.voltar" />
+</a>
+</div>
+</header>
+<c:if test="${not empty erro or param.erro eq '1'}">
+<div class="alert alert-danger ui-alert" role="alert">
+<fmt:message key="n2.erro" />
+</div>
+</c:if>
+<c:if test="${param.sucesso eq '1'}">
+<div class="alert alert-success ui-alert" role="status">
+<fmt:message key="n2.sucesso" />
+</div>
+</c:if>
+<c:set var="secaoAtiva" value="${param.secao eq 'participantes' ? 'participantes' : param.secao eq 'conquistas' ? 'conquistas' : 'dados'}" />
+<c:if test="${not empty atividade.id}">
+<p class="ui-record-context">
+<strong>
+<c:out value="${atividade.titulo}" />
+</strong>
+<span>#<c:out value="${atividade.id}" />
+</span>
+</p>
+</c:if>
+<c:choose>
+<c:when test="${not empty atividade.id}">
+<ul class="nav ui-tabs" role="tablist" aria-label="<fmt:message key="ui.editorAtividade" />">
+<li class="nav-item" role="presentation">
+<button class="nav-link ${secaoAtiva eq 'dados' ? 'active' : ''}" id="aba-dados" data-bs-toggle="tab" data-bs-target="#dados" type="button" role="tab" aria-controls="dados" aria-selected="${secaoAtiva eq 'dados'}">
+<fmt:message key="ui.dados" />
+<span>01</span>
+</button>
+</li>
+<li class="nav-item" role="presentation">
+<button class="nav-link ${secaoAtiva eq 'participantes' ? 'active' : ''}" id="aba-participantes" data-bs-toggle="tab" data-bs-target="#participantes" type="button" role="tab" aria-controls="participantes" aria-selected="${secaoAtiva eq 'participantes'}">
+<fmt:message key="participacao.participantes" />
+<span>${participacoes.size()}</span>
+</button>
+</li>
+<li class="nav-item" role="presentation">
+<button class="nav-link ${secaoAtiva eq 'conquistas' ? 'active' : ''}" id="aba-conquistas" data-bs-toggle="tab" data-bs-target="#conquistas" type="button" role="tab" aria-controls="conquistas" aria-selected="${secaoAtiva eq 'conquistas'}">
+<fmt:message key="n2.conquistas" />
+<span>${conquistas.size()}</span>
+</button>
+</li>
+</ul>
+</c:when>
+<c:otherwise>
+<div class="ui-notice mb-4">
+<fmt:message key="ui.salvarAntes" />
+</div>
+</c:otherwise>
+</c:choose>
+<div class="tab-content">
+<section class="tab-pane fade ${secaoAtiva eq 'dados' or empty atividade.id ? 'show active' : ''}" id="dados" role="tabpanel" aria-labelledby="aba-dados">
+<form class="ui-card" method="post" action="${pageContext.request.contextPath}/atividades" accept-charset="UTF-8">
+<input type="hidden" name="id" value="${atividade.id}">
+<section class="ui-section">
+<div class="ui-section-heading">
+<h2>
+<fmt:message key="admin.informacoesAtividade" />
+</h2>
+<p>
+<fmt:message key="admin.informacoesAtividadeDescricao" />
+</p>
+</div>
+<div class="ui-grid">
+<div class="ui-field-wide">
+<div class="ui-field">
+<label for="titulo">
+<fmt:message key="atividade.titulo" />
+</label>
+<input class="form-control" id="titulo" name="titulo" type="text" value="<c:out value='${atividade.titulo}' />" required maxlength="180">
+</div>
+</div>
+<div class="ui-field">
+<label for="tipo">
+<fmt:message key="atividade.tipo" />
+</label>
+<select class="form-select" name="tipo" id="tipo" required>
+<option value="" disabled ${empty atividade.tipo ? 'selected' : ''}>
+<fmt:message key="ui.selecione" />
+</option>
+<option value="projeto" ${atividade.tipo eq 'projeto' ? 'selected' : ''}>
+<fmt:message key="admin.tipoProjeto" />
+</option>
+<option value="estágio" ${atividade.tipo eq 'estágio' ? 'selected' : ''}>
+<fmt:message key="admin.tipoEstagio" />
+</option>
+<option value="tarefa" ${atividade.tipo eq 'tarefa' ? 'selected' : ''}>
+<fmt:message key="admin.tipoTarefa" />
+</option>
+<option value="oficina" ${atividade.tipo eq 'oficina' ? 'selected' : ''}>
+<fmt:message key="admin.tipoOficina" />
+</option>
+<option value="palestra" ${atividade.tipo eq 'palestra' ? 'selected' : ''}>
+<fmt:message key="admin.tipoPalestra" />
+</option>
+<option value="evento" ${atividade.tipo eq 'evento' ? 'selected' : ''}>
+<fmt:message key="admin.tipoEvento" />
+</option>
+<option value="competição" ${atividade.tipo eq 'competição' ? 'selected' : ''}>
+<fmt:message key="admin.tipoCompeticao" />
+</option>
+<option value="visita" ${atividade.tipo eq 'visita' ? 'selected' : ''}>
+<fmt:message key="admin.tipoVisita" />
+</option>
+</select>
+</div>
+<div class="ui-field">
+<label for="situacao">
+<fmt:message key="atividade.situacao" />
+</label>
+<select class="form-select" name="situacao" id="situacao" required>
+<option value="" disabled ${empty atividade.situacao ? 'selected' : ''}>
+<fmt:message key="ui.selecione" />
+</option>
+<option value="planejada" ${atividade.situacao eq 'planejada' ? 'selected' : ''}>
+<fmt:message key="admin.situacaoPlanejada" />
+</option>
+<option value="em andamento" ${atividade.situacao eq 'em andamento' ? 'selected' : ''}>
+<fmt:message key="admin.situacaoEmAndamento" />
+</option>
+<option value="concluída" ${atividade.situacao eq 'concluída' ? 'selected' : ''}>
+<fmt:message key="admin.situacaoConcluida" />
+</option>
+</select>
+</div>
+<div class="ui-field-wide">
+<div class="ui-field">
+<label for="descricao">
+<fmt:message key="atividade.descricao" />
+</label>
+<textarea class="form-control" id="descricao" name="descricao" rows="4" >
+<c:out value="${atividade.descricao}" />
+</textarea>
+</div>
+</div>
+</div>
+</section>
+<section class="ui-section">
+<div class="ui-section-heading">
+<h2>
+<fmt:message key="admin.datasResponsavel" />
+</h2>
+</div>
+<div class="ui-grid">
+<div class="ui-field">
+<label for="dataInicio">
+<fmt:message key="atividade.dataInicio" />
+</label>
+<input class="form-control" id="dataInicio" name="dataInicio" type="date" value="<c:out value='${atividade.dataInicio}' />" required>
+</div>
+<div class="ui-field">
+<label for="dataFim">
+<fmt:message key="atividade.dataFim" />
+</label>
+<input class="form-control" id="dataFim" name="dataFim" type="date" value="<c:out value='${atividade.dataFim}' />" >
+</div>
+<div class="ui-field-wide ui-field">
+<label for="coordenadorId">
+<fmt:message key="n2.coordenador" />
+</label>
+<select class="form-select" id="coordenadorId" name="coordenadorId" required>
+<option value="">
+<fmt:message key="ui.selecione" />
+</option>
+<c:forEach items="${coordenadores}" var="c">
+<option value="${c.id}" ${atividade.coordenadorId eq c.id ? 'selected' : ''}>
+<c:out value="${c.nome}" />
+</option>
+</c:forEach>
+</select>
+</div>
+</div>
+</section>
+<section class="ui-section">
+<div class="ui-section-heading">
+<h2>
+<fmt:message key="ui.periodos" />
+</h2>
+</div>
+<c:choose>
+<c:when test="${empty periodos}">
+<div class="ui-empty">
+<span class="ui-empty-mark" aria-hidden="true">—</span>
+<p>
+<fmt:message key="admin.semPeriodos" />
+</p>
+</div>
+</c:when>
+<c:otherwise>
+<div class="ui-period-grid">
+<c:forEach items="${periodos}" var="p">
+<div class="ui-period">
+<input type="checkbox" id="periodo${p.id}" name="periodos" value="${p.id}" ${not empty periodosSelecionados and periodosSelecionados.contains(p.id) ? 'checked' : ''}>
+<label for="periodo${p.id}">
+<strong>
+<c:out value="${p.ano}" />
+</strong>
+<small>
+<c:out value="${p.semestre}" /> · <fmt:message key="n2.semestre" />
+</small>
+</label>
+</div>
+</c:forEach>
+</div>
+<p class="ui-help">
+<fmt:message key="admin.periodosAjuda" />
+</p>
+</c:otherwise>
+</c:choose>
+</section>
+<div class="ui-form-footer">
+<a class="ui-button ui-button-secondary" href="${pageContext.request.contextPath}/atividades">
+<fmt:message key="geral.cancelar" />
+</a>
+<button class="ui-button" type="submit">
+<fmt:message key="n2.salvar" />
+</button>
+</div>
+</form>
+</section>
+<c:if test="${not empty atividade.id}">
+<section class="tab-pane fade ${secaoAtiva eq 'participantes' ? 'show active' : ''}" id="participantes" role="tabpanel" aria-labelledby="aba-participantes">
+<jsp:include page="/WEB-INF/jspf/atividade-participantes.jsp" />
+</section>
+<section class="tab-pane fade ${secaoAtiva eq 'conquistas' ? 'show active' : ''}" id="conquistas" role="tabpanel" aria-labelledby="aba-conquistas">
+<jsp:include page="/WEB-INF/jspf/atividade-conquistas.jsp" />
+</section>
+</c:if>
+</div>
+<footer class="admin-footer">
+<fmt:message key="titulo.portal" /> · IFMS Campus Campo Grande</footer>
+</div>
+</main>
+<script src="${pageContext.request.contextPath}/resources/bootstrap-5.1.3-dist/js/bootstrap.bundle.min.js">
+</script>
+<script src="${pageContext.request.contextPath}/resources/js/admin-ui.js">
+</script>
 </body>
 </html>
