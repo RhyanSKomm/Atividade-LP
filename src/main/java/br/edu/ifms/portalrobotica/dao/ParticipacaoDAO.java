@@ -196,4 +196,11 @@ public class ParticipacaoDAO {
 
         return participacoes;
     }
+
+    public void atualizar(Participacao p) throws SQLException,NamingException {
+        try(Connection c=Conexao.getConnection();PreparedStatement s=c.prepareStatement("UPDATE participacao SET funcao=?,descricao_contribuicao=? WHERE estudante_id=? AND atividade_id=?")){s.setString(1,p.getFuncao());s.setString(2,p.getDescricaoContribuicao());s.setLong(3,p.getEstudanteId());s.setLong(4,p.getAtividadeId());if(s.executeUpdate()!=1)throw new SQLException("Vinculo inexistente");}
+    }
+    public void excluir(Long estudante,Long atividade) throws SQLException,NamingException {
+        try(Connection c=Conexao.getConnection();PreparedStatement s=c.prepareStatement("DELETE FROM participacao WHERE estudante_id=? AND atividade_id=?")){s.setLong(1,estudante);s.setLong(2,atividade);s.executeUpdate();}
+    }
 }

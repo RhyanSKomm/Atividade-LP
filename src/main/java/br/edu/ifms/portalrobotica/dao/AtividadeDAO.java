@@ -335,4 +335,36 @@ public class AtividadeDAO {
 
         return atividade;
     }
+
+    public List<Atividade> listarPorPeriodo(int ano,int semestre) throws SQLException,NamingException {
+        List<Atividade> lista=new ArrayList<>();
+        try(Connection c=Conexao.getConnection();PreparedStatement s=c.prepareStatement("SELECT a.* FROM atividade a WHERE EXISTS (SELECT 1 FROM atividade_periodo ap JOIN periodo_letivo p ON p.id=ap.periodo_id WHERE ap.atividade_id=a.id AND p.ano=? AND p.semestre=?) ORDER BY a.data_inicio,a.id")){s.setInt(1,ano);s.setInt(2,semestre);try(ResultSet r=s.executeQuery()){while(r.next())lista.add(criarAtividade(r));}}return lista;
+    }
+
+    public List<Atividade> listarPorPeriodos(List<Long> periodosIds)
+            throws SQLException, NamingException {
+        List<Atividade> atividades = new ArrayList<>();
+        if (periodosIds == null || periodosIds.isEmpty()) return atividades;
+
+        String parametros = String.join(",", java.util.Collections.nCopies(periodosIds.size(), "?"));
+        String sql = """
+                SELECT a.* FROM atividade a
+                WHERE EXISTS (
+                    SELECT 1 FROM atividade_periodo ap
+                    WHERE ap.atividade_id = a.id AND ap.periodo_id IN (%s)
+                )
+                ORDER BY a.data_inicio, a.id
+                """.formatted(parametros);
+
+        try (Connection conexao = Conexao.getConnection();
+             PreparedStatement statement = conexao.prepareStatement(sql)) {
+            for (int i = 0; i < periodosIds.size(); i++) {
+                statement.setLong(i + 1, periodosIds.get(i));
+            }
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) atividades.add(criarAtividade(resultSet));
+            }
+        }
+        return atividades;
+    }
 }

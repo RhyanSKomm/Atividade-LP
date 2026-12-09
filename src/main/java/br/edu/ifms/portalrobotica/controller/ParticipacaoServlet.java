@@ -1,118 +1,48 @@
 package br.edu.ifms.portalrobotica.controller;
-
 import java.io.IOException;
-
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
-import br.edu.ifms.portalrobotica.dao.AtividadeDAO;
-import br.edu.ifms.portalrobotica.dao.EstudanteDAO;
-import br.edu.ifms.portalrobotica.dao.ParticipacaoDAO;
-import br.edu.ifms.portalrobotica.model.Participacao;
-
+import javax.servlet.http.*;
+import br.edu.ifms.portalrobotica.dao.*;
+import br.edu.ifms.portalrobotica.model.*;
 @WebServlet("/participacoes")
 public class ParticipacaoServlet extends HttpServlet {
-
     private static final long serialVersionUID = 1L;
-
-    @Override
-    protected void doGet(HttpServletRequest request,
-                         HttpServletResponse response)
-            throws ServletException, IOException {
-
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         try {
-
-            EstudanteDAO estudanteDAO = new EstudanteDAO();
-            AtividadeDAO atividadeDAO = new AtividadeDAO();
-
-            request.setAttribute(
-                "estudantes",
-                estudanteDAO.listar()
-            );
-
-            request.setAttribute(
-                "atividades",
-                atividadeDAO.listar()
-            );
-
-            String atividadeId = request.getParameter("atividadeId");
-
-            if (atividadeId != null && !atividadeId.isBlank()) {
-                request.setAttribute(
-                    "atividadeIdSelecionada",
-                    Long.parseLong(atividadeId)
-                );
-            }
-
-            request.getRequestDispatcher(
-                "/auth/admin/participacao/participacao-form.jsp"
-            ).forward(request, response);
-
-        } catch (Exception e) {
-            throw new ServletException(e);
-        }
-    }
-
-    @Override
-    protected void doPost(HttpServletRequest request,
-                          HttpServletResponse response)
-            throws ServletException, IOException {
-
-        request.setCharacterEncoding("UTF-8");
-
-        try {
-
-            Long estudanteId = Long.parseLong(
-                request.getParameter("estudanteId")
-            );
-
-            Long atividadeId = Long.parseLong(
-                request.getParameter("atividadeId")
-            );
-
-            String funcao = request.getParameter("funcao");
-
-            String descricaoContribuicao = request.getParameter(
-                "descricaoContribuicao"
-            );
-
-            ParticipacaoDAO dao = new ParticipacaoDAO();
-
-            if (dao.existe(estudanteId, atividadeId)) {
-
-                response.sendRedirect(
-                    request.getContextPath()
-                    + "/participacoes?atividadeId="
-                    + atividadeId
-                    + "&erro=duplicada"
-                );
-
+            String id = request.getParameter("atividadeId");
+            if (id == null || id.isBlank()) {
+                response.sendRedirect(request.getContextPath() + "/atividades");
                 return;
             }
-
-            Participacao participacao = new Participacao();
-
-            participacao.setEstudanteId(estudanteId);
-            participacao.setAtividadeId(atividadeId);
-            participacao.setFuncao(funcao);
-            participacao.setDescricaoContribuicao(
-                descricaoContribuicao
-            );
-
-            dao.inserir(participacao);
-
-            response.sendRedirect(
-                request.getContextPath()
-                + "/atividades?acao=participantes&id="
-                + atividadeId
-                + "&sucesso=1"
-            );
-
-        } catch (Exception e) {
-            throw new ServletException(e);
-        }
+            response.sendRedirect(request.getContextPath() + "/atividades?acao=editar&secao=participantes&id=" + Long.parseLong(id));
+        } catch (NumberFormatException e) { response.sendError(400); }
+    }
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        Long atividade;
+        try { atividade = Long.parseLong(request.getParameter("atividadeId")); }
+        catch (NumberFormatException e) { response.sendError(400); return; }
+        String resultado = "sucesso=1";
+        try {
+            Long estudante = Long.parseLong(request.getParameter("estudanteId"));
+            ParticipacaoDAO dao = new ParticipacaoDAO();
+            String acao = request.getParameter("acao");
+            if ("excluir".equals(acao)) {
+                dao.excluir(estudante, atividade);
+            } else {
+                String funcao = request.getParameter("funcao");
+                if (funcao != null && funcao.length() > 100) throw new IllegalArgumentException();
+                Participacao p = new Participacao(estudante, atividade, funcao, request.getParameter("descricaoContribuicao"));
+                if ("editar".equals(acao)) dao.atualizar(p);
+                else {
+                    Estudante pessoa = new EstudanteDAO().buscarPorId(estudante);
+                    if (pessoa == null || !pessoa.isAtivo()) throw new IllegalArgumentException();
+                    dao.inserir(p);
+                }
+            }
+        } catch (IllegalArgumentException | java.sql.SQLException e) { resultado = "erro=1"; }
+        catch (Exception e) { throw new ServletException(e); }
+        response.sendRedirect(request.getContextPath() + "/atividades?acao=editar&id=" + atividade + "&secao=participantes&" + resultado);
     }
 }

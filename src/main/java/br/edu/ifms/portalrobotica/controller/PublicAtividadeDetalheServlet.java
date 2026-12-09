@@ -99,6 +99,8 @@ public class PublicAtividadeDetalheServlet extends HttpServlet {
                 "coordenador",
                 coordenador
             );
+            request.setAttribute("conquistas",new br.edu.ifms.portalrobotica.dao.ConquistaDAO().listarPorAtividade(atividadeId));
+
 
             request
                 .getRequestDispatcher(

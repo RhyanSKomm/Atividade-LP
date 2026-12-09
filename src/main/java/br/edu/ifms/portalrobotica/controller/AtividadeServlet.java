@@ -13,6 +13,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import br.edu.ifms.portalrobotica.dao.AtividadeDAO;
+import br.edu.ifms.portalrobotica.dao.ConquistaDAO;
+import br.edu.ifms.portalrobotica.model.Conquista;
 import br.edu.ifms.portalrobotica.dao.CoordenadorDAO;
 import br.edu.ifms.portalrobotica.dao.EstudanteDAO;
 import br.edu.ifms.portalrobotica.dao.ParticipacaoDAO;
@@ -69,6 +71,19 @@ public class AtividadeServlet extends HttpServlet {
                     atividadeDAO.listarPeriodosIds(id)
                 );
 
+                request.setAttribute("estudantes", new EstudanteDAO().listar());
+                request.setAttribute("participacoes", new ParticipacaoDAO().listarPorAtividade(id));
+                request.setAttribute("conquistas", new ConquistaDAO().listarPorAtividade(id));
+                String conquistaId = request.getParameter("conquistaId");
+                if (conquistaId != null && !conquistaId.isBlank()) {
+                    Conquista conquista = new ConquistaDAO().buscarPorId(Long.parseLong(conquistaId));
+                    if (conquista == null || !id.equals(conquista.getAtividadeId())) {
+                        response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                        return;
+                    }
+                    request.setAttribute("conquista", conquista);
+                }
+
                 carregarDadosFormulario(request);
 
                 request.getRequestDispatcher(
@@ -91,47 +106,7 @@ public class AtividadeServlet extends HttpServlet {
 
             } else if ("participantes".equals(acao)) {
 
-                Long id = Long.parseLong(
-                    request.getParameter("id")
-                );
-
-                AtividadeDAO atividadeDAO = new AtividadeDAO();
-                EstudanteDAO estudanteDAO = new EstudanteDAO();
-                ParticipacaoDAO participacaoDAO = new ParticipacaoDAO();
-
-                Atividade atividade = atividadeDAO.buscarPorId(id);
-
-                if (atividade == null) {
-                    response.sendError(
-                        HttpServletResponse.SC_NOT_FOUND,
-                        "Atividade não encontrada."
-                    );
-                    return;
-                }
-
-                request.setAttribute(
-                    "atividade",
-                    atividade
-                );
-
-                request.setAttribute(
-                    "atividadeId",
-                    id
-                );
-
-                request.setAttribute(
-                    "estudantes",
-                    estudanteDAO.listar()
-                );
-
-                request.setAttribute(
-                    "participacoes",
-                    participacaoDAO.listarPorAtividade(id)
-                );
-
-                request.getRequestDispatcher(
-                    "/auth/admin/atividade/atividade-participantes.jsp"
-                ).forward(request, response);
+                response.sendRedirect(request.getContextPath()+"/atividades?acao=editar&secao=participantes&id="+Long.parseLong(request.getParameter("id")));
 
             } else {
 
